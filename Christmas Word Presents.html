@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Word Presents</title>
+<meta name="claude:search" content="A Christmas-themed classroom game for students. Six wrapped presents each hide a list of secret number-coded words. Answer an easy multiple-choice Christmas question to unwrap a present, with unlimited retries, then decode the words using A=1, B=2. Similar to a cipher puzzle or escape-room activity.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eaf4ec; --panel:#ffffff; --ink:#14301f; --muted:#496656; --line:#b9d6c1;
+  --red:#c62828; --green:#1f6b3a; --gold:#e0a800; --chip:#14301f; --chipink:#ffe9a8;
+  --ok:#1f7a3a; --bad:#b3261e; --shadow:rgba(20,48,31,.25);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e281a; --panel:#17402b; --ink:#f4f8f2; --muted:#a8c8b3; --line:#2c6a46;
+    --red:#e04b4b; --green:#4cc27a; --gold:#ffcf40; --chip:#09190f; --chipink:#ffe29a;
+    --ok:#6be39a; --bad:#ff8a80; --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e281a; --panel:#17402b; --ink:#f4f8f2; --muted:#a8c8b3; --line:#2c6a46;
+  --red:#e04b4b; --green:#4cc27a; --gold:#ffcf40; --chip:#09190f; --chipink:#ffe29a;
+  --ok:#6be39a; --bad:#ff8a80; --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,sans-serif;line-height:1.5;min-height:100vh}
+#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#snow i{position:absolute;top:-20px;color:#fff;opacity:.85;text-shadow:0 0 3px rgba(0,60,40,.5);animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:22px 16px 48px}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-weight:700;font-size:clamp(2.3rem,9vw,3.6rem);line-height:1.05;margin:0 0 8px;color:var(--red)}
+.sub{margin:0 0 18px;font-size:1.1rem}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.count{font-weight:800;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 16px}
+details{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:22px}
+summary{font-weight:800;cursor:pointer}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:12px}
+.key div{border:2px solid var(--line);border-radius:8px;text-align:center;padding:3px 0}
+.key b{display:block}
+.key span{font:700 .95rem ui-monospace,Menlo,Consolas,monospace;color:var(--red)}
+.gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px}
+.gift{--c:#c62828;--r:#ffd54f;position:relative;aspect-ratio:1/1;border:0;border-radius:12px;cursor:pointer;color:#fff;font:800 2.6rem "Mountains of Christmas",Georgia,serif;
+  background:linear-gradient(90deg,transparent 42%,var(--r) 42%,var(--r) 58%,transparent 58%),linear-gradient(0deg,transparent 42%,var(--r) 42%,var(--r) 58%,transparent 58%),var(--c);
+  box-shadow:0 6px 0 var(--shadow);transition:transform .15s}
+.gift:hover{transform:translateY(-4px) rotate(-2deg)}
+.gift:active{transform:translateY(2px)}
+.gift:focus-visible,.opt:focus-visible,.x:focus-visible,summary:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.gift .num{position:relative;display:inline-block;background:var(--c);border-radius:50%;width:2.2em;height:2.2em;line-height:2.2em;font-size:.9em;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.gift .bow{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:2rem;line-height:1}
+.gift .st{position:absolute;bottom:8px;left:0;right:0;font:800 .85rem Nunito,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.gift.done{filter:saturate(.7)}
+.g1{--c:#c62828}.g2{--c:#1f7a3a}.g3{--c:#1d5fa8}.g4{--c:#7b3fa0}.g5{--c:#d9531e}.g6{--c:#0f7f86}
+.ov{position:fixed;inset:0;z-index:5;background:rgba(5,25,15,.72);display:none;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.ov.on{display:flex}
+.modal{position:relative;width:100%;max-width:560px;max-height:100%;overflow:auto;background:var(--panel);border:4px solid var(--gold);border-radius:18px;padding:22px 20px}
+.modal h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:1.9rem;line-height:1.1;margin:0 34px 12px 0;color:var(--red)}
+.modal h2:focus{outline:none}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 1.2rem Nunito,sans-serif;cursor:pointer}
+.q{font-size:1.25rem;font-weight:800;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{font:800 1.1rem Nunito,sans-serif;text-align:left;padding:12px 16px;border-radius:12px;border:3px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.bad{border-color:var(--bad);color:var(--bad);text-decoration:line-through;opacity:.8;animation:shake .35s}
+.opt.good{border-color:var(--ok);background:var(--ok);color:#fff}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.msg{min-height:1.6em;font-weight:800;margin:12px 0 0}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--ok)}
+.list{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.chip{background:var(--chip);color:var(--chipink);border-radius:10px;padding:8px 12px;font:700 1.1rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;animation:pop .4s backwards}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.note{font-size:.95rem;color:var(--muted);margin:0}
+.code{width:100%;font:800 1.3rem Nunito,sans-serif;padding:12px 14px;border-radius:12px;border:3px solid var(--gold);background:var(--bg);color:var(--ink);margin:4px 0 12px}
+.code:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.code.bad{border-color:var(--bad);animation:shake .35s}
+.go{font:800 1.1rem Nunito,sans-serif;padding:10px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.go:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.fx i{position:absolute;top:40%;font-style:normal;font-size:1.8rem;animation:burst 1.1s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) rotate(360deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#snow{display:none}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="snow" aria-hidden="true"></div>
+<main>
+  <h1>Christmas Word Presents</h1>
+  <p class="sub">Pick a present and enter its code word. Then answer the Christmas question to unwrap it and get your secret words!</p>
+  <div class="bar"><span class="count" id="count">Presents opened: 0 of 6</span></div>
+  <div class="gifts" id="gifts"></div>
+  <details>
+    <summary>Need the code key?</summary>
+    <p class="note" style="margin-top:8px">Every number is a letter. A word with dashes is one word. A slash ( / ) means a new word.</p>
+    <div class="key" id="key"></div>
+  </details>
+</main>
+
+<div class="ov" id="ov">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <button class="x" id="x" aria-label="Close">✕</button>
+    <h2 id="mt" tabindex="-1"></h2>
+    <div id="mb"></div>
+  </div>
+</div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+<script>
+(function(){
+  var GROUPS=[["19-8-25", "15-21-20-7-15-9-14-7", "5-1-19-25-7-15-9-14-7", "15-2-14-15-24-9-15-21-19", "20-18-21-19-20-23-15-18-20-8-25", "16-21-14-3-20-21-1-12", "6-21-14-14-25", "13-5-19-19-25", "16-9-3-11-25"], ["23-8-9-14-5-25", "9-18-18-9-20-1-2-12-5", "14-5-1-20", "20-1-12-11-1-20-9-22-5", "23-5-12-12 / 18-5-1-4", "23-5-12-12 / 20-18-1-22-5-12-5-4", "19-20-21-2-2-15-18-14", "9-18-18-1-20-9-15-14-1-12", "18-1-20-9-15-14-1-12"], ["5-13-15-20-9-15-14-1-12", "15-2-19-5-19-19-9-22-5", "1-7-7-18-5-19-19-9-22-5", "2-15-19-19-25", "20-8-15-21-7-8-20-6-21-12", "1-6-6-5-3-20-9-15-14-1-20-5", "19-8-1-12-12-15-23", "18-15-13-1-14-20-9-3", "8-15-14-5-19-20"], ["8-1-18-4 / 23-15-18-11-9-14-7", "16-5-18-22-5-18-20-5-4", "1-4-4-9-3-20-9-22-5", "3-15-12-4 / 8-5-1-18-20-5-4", "12-15-15-19-5 / 12-9-16-16-5-4", "3-1-16-1-2-12-5", "3-1-18-9-14-7", "6-1-19-3-9-14-1-20-9-14-7", "23-5-12-12 / 19-16-15-11-5-14"], ["8-9-7-8 / 19-20-18-21-14-7", "13-15-15-4-25", "4-5-16-18-5-19-19-5-4", "13-9-19-3-8-9-5-22-15-21-19", "16-8-15-14-25", "3-15-14-3-5-9-20-5-4", "8-21-13-2-12-5", "19-1-4-9-19-20-9-3"], ["4-15-23-14 / 20-15 / 5-1-18-20-8", "3-18-21-5-12", "7-5-14-5-18-15-21-19", "3-12-5-22-5-18", "11-9-14-4", "13-1-12-9-3-9-15-21-19", "19-20-18-9-3-20", "3-15-14-19-5-18-22-1-20-9-22-5"]];
+  var Q=[
+    {q:"What do people usually put on top of a Christmas tree?",a:["A star","A pumpkin","A hat","A balloon"]},
+    {q:"Who brings presents to children on Christmas Eve?",a:["Santa Claus","The Easter Bunny","A pirate","A snowman"]},
+    {q:"Which reindeer has a bright red nose?",a:["Rudolph","Bambi","Dumbo","Simba"]},
+    {q:"What do children hang by the fireplace for Santa to fill?",a:["A stocking","A towel","A hat","A bag of rice"]},
+    {q:"What is the date of Christmas Day?",a:["December 25","January 1","October 31","July 4"]},
+    {q:"Which song do people often sing at Christmas?",a:["Jingle Bells","Happy Birthday","Twinkle Twinkle","Old MacDonald"]}
+  ];
+  var A="ABCDEFGHIJKLMNOPQRSTUVWXYZ", opened=[false,false,false,false,false,false], unlocked=[false,false,false,false,false,false], cur=-1, lastFocus=null;
+  var CODES=[["10-5-19-21-19"],["13-1-18-25"],["10-15-19-5-16-8"],["13-1-14-7-5-18"],["2-5-20-8-12-5-8-5-13","2-5-20-8-12-5-10-5-13"],["4-5-3-5-13-2-5-18"]];
+  function toCode(s){return s.toLowerCase().replace(/[^a-z]/g,"").split("").map(function(c){return c.charCodeAt(0)-96}).join("-");}
+  var gifts=document.getElementById("gifts"), ov=document.getElementById("ov"),
+      mt=document.getElementById("mt"), mb=document.getElementById("mb"), fx=document.getElementById("fx");
+
+  // snow
+  var snow=document.getElementById("snow");
+  for(var i=0;i<26;i++){
+    var f=document.createElement("i");
+    f.textContent=i%3?"❄":"✻";
+    f.style.left=(Math.random()*100)+"%";
+    f.style.fontSize=(10+Math.random()*16)+"px";
+    f.style.animationDuration=(7+Math.random()*9)+"s";
+    f.style.animationDelay=(-Math.random()*14)+"s";
+    snow.appendChild(f);
+  }
+  // key
+  var key=document.getElementById("key");
+  for(var k=0;k<26;k++){var d=document.createElement("div");d.innerHTML="<b>"+A[k]+"</b><span>"+(k+1)+"</span>";key.appendChild(d);}
+
+  function drawGifts(){
+    gifts.innerHTML="";
+    var n=0;
+    for(var i=0;i<6;i++){
+      (function(i){
+        var b=document.createElement("button");
+        b.className="gift g"+(i+1)+(opened[i]?" done":"");
+        b.setAttribute("aria-label","Present "+(i+1)+(opened[i]?", opened. Open your word list again":(unlocked[i]?", unlocked. Answer a question to unwrap":", locked. Enter the code word")));
+        b.innerHTML='<span class="bow" aria-hidden="true">'+(opened[i]?"🎉":"🎀")+'</span><span class="num">'+(i+1)+'</span><span class="st">'+(opened[i]?"Opened! Tap to view":(unlocked[i]?"🔓 Tap to unwrap":"🔒 Enter code"))+'</span>';
+        b.onclick=function(){open_(i,b)};
+        gifts.appendChild(b);
+        if(opened[i])n++;
+      })(i);
+    }
+    document.getElementById("count").textContent="Presents opened: "+n+" of 6";
+  }
+  function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+  function open_(i,btn){
+    cur=i; lastFocus=btn;
+    ov.classList.add("on");
+    if(opened[i])showList(i);else if(unlocked[i])showQuiz(i);else showLock(i);
+  }
+  function showLock(i){
+    mt.textContent="Present "+(i+1)+" is locked";
+    mb.innerHTML='<p class="q">Type the code word to unlock this present.</p><input class="code" id="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Code word" placeholder="Code word"><button class="go" id="go">Unlock</button><p class="msg" id="msg" aria-live="polite"></p>';
+    var inp=document.getElementById("code"), msg=document.getElementById("msg");
+    function tryIt(){
+      var v=toCode(inp.value);
+      if(v&&CODES[i].indexOf(v)>-1){
+        unlocked[i]=true; drawGifts();
+        msg.className="msg good"; msg.textContent="Unlocked! 🔓";
+        setTimeout(function(){if(cur===i&&ov.classList.contains("on"))showQuiz(i)},600);
+      }else{
+        inp.className="code bad"; void inp.offsetWidth;
+        msg.className="msg bad"; msg.textContent="That is not the code word. Try again!";
+        inp.focus();
+      }
+    }
+    document.getElementById("go").onclick=tryIt;
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")tryIt()});
+    inp.addEventListener("input",function(){inp.className="code"});
+    mt.focus();
+  }
+  function showQuiz(i){
+    var q=Q[i];
+    mt.textContent="Present "+(i+1)+": Christmas question";
+    mb.innerHTML='<p class="q"></p><div class="opts"></div><p class="msg" id="msg" aria-live="polite"></p>';
+    mb.querySelector(".q").textContent=q.q;
+    var box=mb.querySelector(".opts"), msg=document.getElementById("msg");
+    shuffle(q.a).forEach(function(t){
+      var b=document.createElement("button");
+      b.className="opt"; b.textContent=t;
+      b.onclick=function(){
+        if(t===q.a[0]){
+          b.className="opt good";
+          Array.prototype.forEach.call(box.children,function(o){o.disabled=true});
+          msg.className="msg good"; msg.textContent="Correct! Unwrapping your present… 🎉";
+          burst();
+          opened[i]=true; drawGifts();
+          setTimeout(function(){if(cur===i&&ov.classList.contains("on"))showList(i)},1100);
+        }else{
+          b.className="opt bad"; b.disabled=true;
+          msg.className="msg bad"; msg.textContent="Not quite. Try again!";
+        }
+      };
+      box.appendChild(b);
+    });
+    mt.focus();
+  }
+  function showList(i){
+    mt.textContent="Present "+(i+1)+": your secret words";
+    mb.innerHTML='<p class="note">Decode each one with the number code. Slashes ( / ) separate words.</p><div class="list"></div><p class="note">'+GROUPS[i].length+' coded words</p>';
+    var l=mb.querySelector(".list");
+    GROUPS[i].forEach(function(c,n){
+      var s=document.createElement("span");
+      s.className="chip"; s.textContent=c; s.style.animationDelay=(n*70)+"ms";
+      l.appendChild(s);
+    });
+    mt.focus();
+  }
+  function burst(){
+    var em=["🎄","⭐","🎁","❄","🔔","🎅"];
+    for(var i=0;i<16;i++){
+      var e=document.createElement("i");
+      e.textContent=em[i%em.length];
+      e.style.left=(35+Math.random()*30)+"%";
+      e.style.setProperty("--x",((Math.random()-.5)*360)+"px");
+      e.style.setProperty("--y",(-80-Math.random()*220)+"px");
+      fx.appendChild(e);
+      (function(e){setTimeout(function(){fx.removeChild(e)},1200)})(e);
+    }
+  }
+  function close_(){ov.classList.remove("on");cur=-1;if(lastFocus)lastFocus.focus();}
+  document.getElementById("x").onclick=close_;
+  ov.addEventListener("click",function(e){if(e.target===ov)close_()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))close_()});
+  drawGifts();
+})();
+</script>
+</body>
+</html>
